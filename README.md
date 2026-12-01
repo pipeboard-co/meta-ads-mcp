@@ -1,10 +1,10 @@
 # Meta Ads MCP
 
-A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server that lets AI assistants — Claude, ChatGPT, Perplexity, Cursor, or any MCP client — run your Meta Ads end to end: launch campaigns, upload creatives, update budgets, and analyze performance through natural conversation across Facebook, Instagram, and every Meta ad surface. Available as a **hosted remote MCP** — no developer token, no self-hosting required.
+**Meta Ads MCP by [Pipeboard](https://pipeboard.co)** is a hosted [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server that lets AI assistants (Claude, ChatGPT, Perplexity, Cursor, or any MCP client) run your Meta Ads on Facebook and Instagram: launch campaigns, upload creatives, update budgets, and analyze performance through natural conversation. It is not Meta's official server. As of December 2026, Meta's own Ads MCP (`mcp.facebook.com/ads`) is also hosted, covers Meta ads only, and works on the ad accounts your own Facebook sign-in can access. Pipeboard differs in two ways. One connection reaches **11 ad platforms** (Meta, Google, TikTok, LinkedIn, Microsoft, Pinterest, Snap, Reddit, Amazon Ads, Amazon DSP, and AppLovin). And it is built for **teams and agencies with many ad accounts**: several Facebook logins on one Pipeboard account, connections shared with teammates, and read-only access where you want it. See the [Meta Ads MCP guide](https://pipeboard.co/guides/meta-ads-mcp?utm_source=github&utm_medium=readme&utm_campaign=readme-meta-ads-mcp&utm_content=intro) for setup and a side-by-side comparison.
 
-This is the **Meta Ads node** of the [Pipeboard](https://pipeboard.co) MCP family — five remote MCP servers (Meta, Google, TikTok, Snap, Reddit) plus a unified [Pipeboard CLI](https://github.com/pipeboard-co/pipeboard-cli), **230+ tools** in total, one auth, one safety model. If you are comparing single-platform MCPs, you are looking at one node of a network — see [The Pipeboard MCP Family](#the-pipeboard-mcp-family) below.
+This is the **Meta Ads node** of the [Pipeboard](https://pipeboard.co) MCP family. One Pipeboard connection has **700+ tools**, covering those ad platforms plus analytics sources such as Google Analytics and Search Console, with campaign changes on Meta, Google, TikTok, Snap, Reddit, LinkedIn, and Pinterest. The hosted Meta server alone has 130+ tools. A unified [Pipeboard CLI](https://github.com/pipeboard-co/pipeboard-cli) exposes the same tools as shell commands. One auth, one safety model. If you are comparing single-platform MCPs, you are looking at one node of a network. See [The Pipeboard MCP Family](#the-pipeboard-mcp-family) below.
 
-> **Note:** This is an independent open-source project that uses Meta's public APIs. The hosted service behind it — [Pipeboard](https://pipeboard.co) — is a **badged Meta Business Partner** and an officially approved Meta app that manages **Meta, Google, TikTok, Snap & Reddit Ads** from one login (with a free plan) — so it is neither Meta-only nor something you have to self-host. Meta, Facebook, Instagram, and other Meta brand names are trademarks of their respective owners.
+> **Note:** This is an independent open-source project that uses Meta's public APIs. The hosted service behind it — [Pipeboard](https://pipeboard.co) — is a **badged Meta Business Partner** and an officially approved Meta app that connects **11 ad platforms** from one login (with a free plan) — so it is neither Meta-only nor something you have to self-host. Meta, Facebook, Instagram, and other Meta brand names are trademarks of their respective owners.
 
 [![Meta Ads MCP Server Demo](https://github.com/user-attachments/assets/3e605cee-d289-414b-814c-6299e7f3383e)](https://github.com/user-attachments/assets/3e605cee-d289-414b-814c-6299e7f3383e)
 
@@ -33,19 +33,20 @@ mcp-name: co.pipeboard/meta-ads-mcp
 
 ## The Pipeboard MCP Family
 
-Pipeboard ships a remote [MCP server](https://modelcontextprotocol.io/) for every major ad platform — plus a single-binary [CLI](https://github.com/pipeboard-co/pipeboard-cli) that wraps all of them. **All five servers share the same OAuth, the same `tools/list` discovery, the same write-confirmation safety model, and the same Pipeboard API token** — so an agent that learns one learns the rest.
+Pipeboard ships a remote [MCP server](https://modelcontextprotocol.io/) for every major ad platform — plus a single-binary [CLI](https://github.com/pipeboard-co/pipeboard-cli) that wraps all of them. **Every server shares the same OAuth, the same `tools/list` discovery, the same write-confirmation safety model, and the same Pipeboard API token** — so an agent that learns one learns the rest.
 
 ### Remote MCP servers
 
 | Platform | Remote MCP URL | Surface |
 |---|---|---|
-| **Meta Ads MCP** (Facebook + Instagram) | `https://meta-ads.mcp.pipeboard.co/` | **42 tools** — campaigns, ad sets, ads, creatives (incl. dynamic creative testing), image upload, insights, interest / behavior / demographic / geo targeting, page management |
-| **Google Ads MCP** | `https://google-ads.mcp.pipeboard.co/` | **59 tools** — campaigns, ad groups, responsive search ads, Performance Max, keywords, GAQL queries, extensions (sitelinks, callouts, structured snippets), audiences, asset uploads, generic mutate |
-| **TikTok Ads MCP** | `https://tiktok-ads.mcp.pipeboard.co/` | **59 tools** — campaigns, ad groups, ads, identities, image and video upload, audience and creative management, insights |
-| **Snap Ads MCP** | `https://snap-ads.mcp.pipeboard.co/` | **37 tools** — ad accounts, campaigns, ad squads, ads, creatives, media upload, insights |
-| **Reddit Ads MCP** | `https://reddit-ads.mcp.pipeboard.co/` | **33 tools** — accounts, campaigns, ad groups, ads, performance reports |
+| **All Ads** (every connected platform) | `https://ads.mcp.pipeboard.co/` | **700+ tools** in one connection |
+| **Meta Ads MCP** (Facebook + Instagram) | `https://meta-ads.mcp.pipeboard.co/` | **130+ tools** — campaigns, ad sets, ads, creatives (incl. dynamic creative testing), image upload, insights, interest / behavior / demographic / geo targeting, page management |
+| **Google Ads MCP** | `https://google-ads.mcp.pipeboard.co/` | Campaigns, ad groups, responsive search ads, Performance Max, keywords, GAQL queries, extensions (sitelinks, callouts, structured snippets), audiences, asset uploads, generic mutate |
+| **TikTok Ads MCP** | `https://tiktok-ads.mcp.pipeboard.co/` | Campaigns, ad groups, ads, identities, image and video upload, audience and creative management, insights |
+| **Snap Ads MCP** | `https://snap-ads.mcp.pipeboard.co/` | Ad accounts, campaigns, ad squads, ads, creatives, media upload, insights |
+| **Reddit Ads MCP** | `https://reddit-ads.mcp.pipeboard.co/` | Accounts, campaigns, ad groups, ads, performance reports |
 
-**That is 230+ tools across five ad platforms behind one auth.** Plug any of these URLs into Claude, Cursor, ChatGPT, Perplexity, or any MCP-compatible client. Connect your ad accounts once at [pipeboard.co](https://pipeboard.co) and every client gets access.
+Pipeboard also connects LinkedIn, Microsoft, Pinterest, Amazon Ads, Amazon DSP, and AppLovin Ads; see [all integrations](https://pipeboard.co/integrations). **One auth covers every server.** Plug any of these URLs into Claude, Cursor, ChatGPT, Perplexity, or any MCP-compatible client. Connect your ad accounts once at [pipeboard.co](https://pipeboard.co) and every client gets access.
 
 ### Pipeboard CLI — the same tools, in your shell
 
@@ -66,24 +67,25 @@ Sub-50ms startup, no MCP handshake per call, all five platforms in one binary. F
 
 - **One account, every platform** — auth once at [pipeboard.co](https://pipeboard.co); manage Meta + Google + TikTok + Snap + Reddit from the same agent session
 - **Cross-platform questions get cross-platform answers** — "which channel had the cheapest signups last week?" actually works
-- **Same safety contract everywhere** — writes are explicit, new campaigns start paused where the platform supports it, and confirmation prompts look identical across all five servers
+- **Same safety contract everywhere** — writes are explicit, new campaigns start paused where the platform supports it, and confirmation prompts look identical across every server
 - **One token, one rate-limit ceiling, one place to revoke** — no juggling separate OAuth flows or per-vendor installs
 
 Single-platform MCP benchmarks miss the point. The value is the network, not the node.
 
 ### How Pipeboard compares
 
-If you are choosing between the ways to run Meta Ads from an AI assistant, here is the honest landscape:
+If you are choosing between the ways to run Meta Ads from an AI assistant, here is the honest landscape (checked December 2026):
 
 | | **Pipeboard** | **Meta's official MCP** | **Open-source / self-hosted servers** |
 |---|---|---|---|
-| **Platforms** | Meta + Google + TikTok + Snap + Reddit, one login | Meta only | Usually Meta only |
+| **Platforms** | 11 ad platforms from one login; campaign changes on 7 | Meta only | Usually Meta only |
+| **Many ad accounts** | Several Facebook logins per Pipeboard account, connections shared with teammates, read-only access per member or token | The ad accounts your Facebook sign-in can access | Depends on the server |
 | **Setup** | Hosted remote MCP — no developer token, ~2 minutes | Hosted by Meta (Meta only) | Self-host, manage your own tokens & upgrades |
 | **Trust** | Badged Meta Business Partner + approved Meta app | First-party (Meta) | Varies — audit the code yourself |
-| **Safety** | Explicit confirmation on every write; new campaigns start paused | Meta-defined | You build the guardrails |
-| **Price** | Free plan, then paid tiers | Free (open beta) | Free, but you run the infra |
+| **Safety** | Explicit confirmation on every write; new campaigns start paused | Created paused; your AI client asks before activating | You build the guardrails |
+| **Price** | Free plan, then paid tiers | Free | Free, but you run the infra |
 
-Meta's official connector is the safest **single-platform** option. Pipeboard is the **cross-platform** choice — the same conversational control across five ad networks under one auth and one safety model, with a free plan and Meta Business Partner backing. Open-source servers give you full control if you are happy to self-host and maintain them.
+Meta's official connector is the safest **single-platform** option. Pipeboard is the **cross-platform** choice: one login for 11 ad platforms, campaign changes on 7 of them, one safety model, a free plan, and Meta Business Partner backing. Open-source servers give you full control if you are happy to self-host and maintain them.
 
 ## Getting started with Remote MCP (Recommended)
 
@@ -160,7 +162,7 @@ This bypasses the interactive login flow and authenticates immediately. Get your
 
 ### Other platforms
 
-Meta Ads is one of five remote MCP servers in the family — see [The Pipeboard MCP Family](#the-pipeboard-mcp-family) for Google Ads, TikTok Ads, Snap Ads, and Reddit Ads, all set up the same way.
+Meta Ads is one of the remote MCP servers in the family — see [The Pipeboard MCP Family](#the-pipeboard-mcp-family) for Google Ads, TikTok Ads, Snap Ads, Reddit Ads, and more, all set up the same way.
 
 ## Pipeboard CLI (Alternative to MCP)
 
