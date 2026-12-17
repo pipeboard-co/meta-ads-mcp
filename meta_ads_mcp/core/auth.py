@@ -8,7 +8,7 @@ import os
 import webbrowser
 import asyncio
 import json
-from .utils import logger
+from .utils import logger, redact_secret, restrict_permissions
 import requests
 
 # Import from the new callback server module
@@ -16,11 +16,10 @@ from .callback_server import (
     start_callback_server,
     shutdown_callback_server,
     token_container,
-    callback_server_port
+    callback_server_port,
+    get_oauth_state,
+    new_oauth_state
 )
-
-# Import the new Pipeboard authentication
-from .pipeboard_auth import pipeboard_auth_manager
 
 # Auth constants
 # Scope includes pages_show_list and pages_read_engagement to fix issue #16
@@ -123,16 +122,26 @@ class TokenInfo:
         return token
 
 
+# The token cache holds a long-lived Meta access token (~60 days), so it must be
+# readable only by its owner. Before this, the file was created by a bare open()
+# and the directory by mkdir() with no mode, landing at 0644 inside 0755 under
+# the usual 0022 umask — readable by every local user. See GHSA-prmg-4fr3-mm6x.
+TOKEN_CACHE_FILE_MODE = 0o600
+TOKEN_CACHE_DIR_MODE = 0o700
+
+
+# Shared with the log file in utils; repairs caches written by earlier versions
+# so an operator does not have to re-authenticate to get a private file.
+_restrict_permissions = restrict_permissions
+
+
 class AuthManager:
     """Manages authentication with Meta APIs"""
     def __init__(self, app_id: str, redirect_uri: str = AUTH_REDIRECT_URI):
         self.app_id = app_id
         self.redirect_uri = redirect_uri
         self.token_info = None
-        # Check for Pipeboard token first
-        self.use_pipeboard = bool(os.environ.get("PIPEBOARD_API_TOKEN", ""))
-        if not self.use_pipeboard:
-            self._load_cached_token()
+        self._load_cached_token()
     
     def _get_token_cache_path(self) -> pathlib.Path:
         """Get the platform-specific path for token cache file"""
@@ -145,7 +154,10 @@ class AuthManager:
         
         # Create directory if it doesn't exist
         cache_dir = base_path / "meta-ads-mcp"
-        cache_dir.mkdir(parents=True, exist_ok=True)
+        cache_dir.mkdir(parents=True, exist_ok=True, mode=TOKEN_CACHE_DIR_MODE)
+        # mkdir's mode is masked by the umask and is a no-op for a directory that
+        # already exists, so narrow it explicitly either way.
+        _restrict_permissions(cache_dir, TOKEN_CACHE_DIR_MODE)
         
         return cache_dir / "token_cache.json"
     
@@ -155,6 +167,8 @@ class AuthManager:
         
         if not cache_path.exists():
             return False
+        
+        _restrict_permissions(cache_path, TOKEN_CACHE_FILE_MODE)
         
         try:
             with open(cache_path, "r") as f:
@@ -217,20 +231,39 @@ class AuthManager:
         cache_path = self._get_token_cache_path()
         
         try:
-            with open(cache_path, "w") as f:
-                json.dump(self.token_info.serialize(), f)
+            # O_CREAT's mode only applies when the file is created, so an
+            # existing cache from an earlier version is narrowed afterwards.
+            fd = os.open(
+                cache_path,
+                os.O_WRONLY | os.O_CREAT | os.O_TRUNC,
+                TOKEN_CACHE_FILE_MODE,
+            )
+            try:
+                cache_file = os.fdopen(fd, "w")
+            except Exception:
+                os.close(fd)
+                raise
+            with cache_file:
+                json.dump(self.token_info.serialize(), cache_file)
+            _restrict_permissions(cache_path, TOKEN_CACHE_FILE_MODE)
             logger.info(f"Token cached at: {cache_path}")
         except Exception as e:
             logger.error(f"Error saving token to cache: {e}")
     
     def get_auth_url(self) -> str:
         """Generate the Facebook OAuth URL for desktop app flow"""
+        # The callback only accepts a redirect carrying this state back, so the
+        # URL must not be built without one. start_callback_server() mints a
+        # fresh state per flow; mint here too for callers that print the URL
+        # without starting the server.
+        state = get_oauth_state() or new_oauth_state()
         return (
             f"https://www.facebook.com/v24.0/dialog/oauth?"
             f"client_id={self.app_id}&"
             f"redirect_uri={self.redirect_uri}&"
             f"scope={AUTH_SCOPE}&"
-            f"response_type={AUTH_RESPONSE_TYPE}"
+            f"response_type={AUTH_RESPONSE_TYPE}&"
+            f"state={state}"
         )
     
     def authenticate(self, force_refresh: bool = False) -> Optional[str]:
@@ -243,12 +276,6 @@ class AuthManager:
         Returns:
             Access token if successful, None otherwise
         """
-        # If Pipeboard auth is available, use that instead
-        if self.use_pipeboard:
-            logger.info("Using Pipeboard authentication")
-            return pipeboard_auth_manager.get_access_token(force_refresh=force_refresh)
-        
-        # Otherwise, use the original OAuth flow
         # Check if we already have a valid token
         if not force_refresh and self.token_info and not self.token_info.is_expired():
             return self.token_info.access_token
@@ -283,10 +310,6 @@ class AuthManager:
         Returns:
             Access token if available, None otherwise
         """
-        # If using Pipeboard, always delegate to the Pipeboard auth manager
-        if self.use_pipeboard:
-            return pipeboard_auth_manager.get_access_token()
-            
         if not self.token_info or self.token_info.is_expired():
             return None
         
@@ -294,13 +317,8 @@ class AuthManager:
         
     def invalidate_token(self) -> None:
         """Invalidate the current token, usually because it has expired or is invalid"""
-        # If using Pipeboard, delegate to the Pipeboard auth manager
-        if self.use_pipeboard:
-            pipeboard_auth_manager.invalidate_token()
-            return
-            
         if self.token_info:
-            logger.info(f"Invalidating token: {self.token_info.access_token[:10]}...")
+            logger.info(f"Invalidating token: {redact_secret(self.token_info.access_token)}")
             self.token_info = None
             
             # Signal that authentication is needed
@@ -460,11 +478,8 @@ async def get_current_access_token() -> Optional[str]:
     app_id = meta_config.get_app_id()
     logger.debug(f"Current app_id: {app_id}")
     
-    # Check if using Pipeboard authentication
-    using_pipeboard = auth_manager.use_pipeboard
-    
-    # Check if app_id is valid - but only if not using Pipeboard authentication
-    if not app_id and not using_pipeboard:
+    # Check if app_id is valid
+    if not app_id:
         logger.error("TOKEN VALIDATION FAILED: No valid app_id configured")
         logger.error("Please set META_APP_ID environment variable or configure via meta_config.set_app_id()")
         return None
@@ -480,7 +495,7 @@ async def get_current_access_token() -> Optional[str]:
                 auth_manager.invalidate_token()
                 return None
                 
-            logger.debug(f"Access token found in auth_manager (starts with: {token[:10]}...)")
+            logger.debug(f"Access token found in auth_manager ({redact_secret(token)})")
             return token
         else:
             logger.warning("No valid access token available in auth_manager")
@@ -524,9 +539,9 @@ def login():
             port = start_callback_server()
         except Exception as callback_error:
             print(f"Error: {callback_error}")
-            print("Callback server is disabled. Please use alternative authentication methods:")
-            print("- Set PIPEBOARD_API_TOKEN environment variable for Pipeboard authentication")
-            print("- Or provide a direct META_ACCESS_TOKEN environment variable")
+            print("Callback server is disabled. Please use an alternative authentication method:")
+            print("- Set META_ACCESS_TOKEN to an access token from your own Meta app")
+            print("- Or use the hosted Pipeboard MCP at https://meta-ads.mcp.pipeboard.co/")
             return
         
         # Get the auth URL and open the browser
