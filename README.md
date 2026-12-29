@@ -89,7 +89,7 @@ Meta's official connector is the safest **single-platform** option. Pipeboard is
 
 ## Getting started with Remote MCP (Recommended)
 
-The fastest and most reliable way to get started is to **[🚀 Get started with our Meta Ads Remote MCP](https://pipeboard.co)**. Our cloud service uses streamable HTTP transport for reliable, scalable access to your Meta Ads account. No technical setup required — just connect and start launching, updating, and analyzing campaigns with AI!
+The fastest and most reliable way to get started is to **[🚀 Get started with our Meta Ads Remote MCP](https://pipeboard.co/guides/meta-ads-mcp)**. Our cloud service uses streamable HTTP transport for reliable, scalable access to your Meta Ads account. No technical setup required — just connect and start launching, updating, and analyzing campaigns with AI!
 
 ### For Claude Pro/Max Users
 
@@ -148,7 +148,7 @@ Get your token at [pipeboard.co/api-tokens](https://pipeboard.co/api-tokens).
 
 Use the Remote MCP URL: `https://meta-ads.mcp.pipeboard.co/`
 
-**[📖 Get detailed setup instructions for your AI client here](https://pipeboard.co)**
+**[📖 Get detailed setup instructions for your AI client here](https://pipeboard.co/guides/meta-ads-mcp)**
 
 #### Advanced: Direct Token Authentication (OpenClaw and other clients)
 
@@ -170,7 +170,7 @@ If your agent prefers shell commands over JSON-RPC, the [Pipeboard CLI](https://
 
 ## Local Installation (Advanced Technical Users Only)
 
-🚀 **We strongly recommend using [Remote MCP](https://pipeboard.co) instead** - it's faster, more reliable, and requires no technical setup.
+🚀 **We strongly recommend using [Remote MCP](https://pipeboard.co/guides/meta-ads-mcp) instead** - it's faster, more reliable, and requires no technical setup.
 
 Meta Ads MCP also supports a local streamable HTTP transport, allowing you to run it as a standalone HTTP API for web applications and custom integrations. See **[Streamable HTTP Setup Guide](STREAMABLE_HTTP_SETUP.md)** for complete instructions.
 
@@ -195,11 +195,11 @@ Meta Ads MCP also supports a local streamable HTTP transport, allowing you to ru
 
 ### Remote MCP (Recommended)
 
-**[✨ Get started with Remote MCP here](https://pipeboard.co)** - no technical setup required! Just connect your Facebook Ads account and start asking AI to analyze your campaigns.
+**[✨ Get started with Remote MCP here](https://pipeboard.co/guides/meta-ads-mcp)** - no technical setup required! Just connect your Facebook Ads account and start asking AI to analyze your campaigns.
 
 ### Local Installation (Advanced Technical Users)
 
-For advanced users who need to self-host, the package can be installed from source. Local installations require creating your own Meta Developer App. **We recommend using [Remote MCP](https://pipeboard.co) for a simpler experience.**
+For advanced users who need to self-host, the package can be installed from source. Local installations require creating your own Meta Developer App. **We recommend using [Remote MCP](https://pipeboard.co/guides/meta-ads-mcp) for a simpler experience.**
 
 ### Available MCP Tools
 
@@ -538,8 +538,8 @@ For detailed local installation testing, see the source repository.
 
 ### 💡 Quick Fix: Skip the Technical Setup!
 
-The easiest way to avoid any setup issues is to **[🎯 use our Remote MCP instead](https://pipeboard.co)**. No downloads, no configuration - just connect your ads account and start getting AI insights on your campaigns immediately!
+The easiest way to avoid any setup issues is to **[🎯 use our Remote MCP instead](https://pipeboard.co/guides/meta-ads-mcp)**. No downloads, no configuration - just connect your ads account and start getting AI insights on your campaigns immediately!
 
 ### Local Installation Issues
 
-For local installation issues, refer to the source repository. **For the easiest experience, we recommend using [Remote MCP](https://pipeboard.co) instead.**
+For local installation issues, refer to the source repository. **For the easiest experience, we recommend using [Remote MCP](https://pipeboard.co/guides/meta-ads-mcp) instead.**
